@@ -152,7 +152,7 @@ footer{margin-top:30px;font-size:11.5px;color:var(--ink-soft);text-align:center;
 
   <!-- 4. DISTRIBUIÇÃO -->
   <div class="card" id="cardDist">
-    <div class="section-title">4 · Distribuição de lucros</div>
+    <div class="section-title">4 · Distribuição de lucros <span id="pagMes" style="font-weight:400;color:var(--ink-soft)"></span></div>
     <div class="kpis" id="kpiDist"></div>
     <div id="optDist"></div>
     <div class="grid2" style="margin-top:12px">
@@ -568,7 +568,7 @@ function upsertArquivo(nome,tipo,info,cls){
 /* ---------- render ---------- */
 function renderAll(){
   R=calcular(st,cfg,hist);
-  renderArquivos();renderMedicos();renderProv();renderDist();renderSalvos();renderParams();renderWpp();
+  renderArquivos();renderMedicos();renderProv();renderDist();renderSalvos();renderParams();renderWpp();$('pagMes').textContent=st.competencia?'— pagamento em '+ymLabel(ymAdd(st.competencia,1)):'';
 }
 function renderArquivos(){
   $('fileList').innerHTML=st.arquivos.map(a=>`<div class="f"><span class="badge ${a.cls}">${esc(a.tipo)}</span><span class="nm">${esc(a.nome)}</span><span>${esc(a.info)}</span><button class="link noprint" data-rmfile="${esc(a.nome)}" title="Remover este arquivo">✕ remover</button></div>`).join('')+(st.arquivos.length?'<div class="f noprint"><button class="link" id="btRmTodos">✕ remover todos os arquivos</button></div>':'');
@@ -731,7 +731,7 @@ function tabelaSociosImagem(){
   const th=(h,i)=>`<th style="padding:7px 10px;border-bottom:1.5px solid #A9A7A2;font-size:10.5px;text-transform:uppercase;color:#65656B;text-align:${i?'right':'left'}">${h}</th>`;
   return `<div style="font-family:'IBM Plex Sans',Arial,sans-serif;font-size:13px;color:#1A1A1A;background:#fff;padding:18px 20px;width:560px">
     <div style="font-weight:700;font-size:15px;margin-bottom:2px">GT Clínica de Imagem — Distribuição de lucros</div>
-    <div style="color:#65656B;margin-bottom:10px">Competência: ${esc(vars().periodo)}</div>
+    <div style="color:#65656B;margin-bottom:10px">Mês de pagamento: ${esc(st.competencia?ymLabel(ymAdd(st.competencia,1)):'[mês]')}</div>
     <table style="border-collapse:collapse;width:100%"><tr style="background:#FAFAF8">${['Sócio','Lucros','Pró-labore','Total'].map(th).join('')}</tr>${rows}
     <tr style="background:#F4F3EF;font-weight:700"><td style="${c}">TOTAL</td><td style="${c}text-align:right">${brl(D.totLucros)}</td><td style="${c}text-align:right">${brl(D.proLab)}</td><td style="${c}text-align:right">${brl(D.totSoc)}</td></tr></table></div>`;
 }
@@ -787,7 +787,7 @@ function exportXlsx(){
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(p),'Provisões');
   const D=R.dist;
   const d=[['SÓCIO','LUCROS','PRÓ-LABORE','TOTAL']];D.socios.forEach(s=>d.push([s.nome,s.lucro,s.proLabore,s.total]));d.push(['TOTAL',D.totLucros,D.proLab,D.totSoc]);
-  d.push([],['Saldo do extrato',D.saldo],['Provisões',R.prov.total],['Conveniados',R.totMed.pagar],['Sobra após pagamentos',D.sobra]);
+  d.push([],['Mês de pagamento',st.competencia?ymLabel(ymAdd(st.competencia,1)):''],['Saldo do extrato',D.saldo],['Provisões',R.prov.total],['Conveniados',R.totMed.pagar],['Sobra após pagamentos',D.sobra]);
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(d),'Distribuição');
   XLSX.writeFile(wb,`GT Clinica - Distribuicao ${st.competencia||''}.xlsx`);
 }
