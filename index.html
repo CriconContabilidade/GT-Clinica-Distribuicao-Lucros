@@ -126,6 +126,7 @@ footer{margin-top:30px;font-size:11.5px;color:var(--ink-soft);text-align:center;
     <div class="field-row">
       <div class="field"><label>Competência (mês dos serviços)</label><input type="month" id="inComp"></div>
       <div class="field"><label>Valor para Nota Fiscal (R$)</label><input type="text" id="inNF" inputmode="decimal" placeholder="do demonstrativo"></div>
+      <div class="field"><label>Valor líquido — Total Líquido da Unimed (só conferência)</label><input type="text" id="inLiq" readonly placeholder="do demonstrativo"></div>
       <div class="field"><label>Saldo final do extrato (R$)</label><input type="text" id="inSaldo" inputmode="decimal" placeholder="lido do extrato"></div>
       <div class="field"><label>Valor do INSS (R$)</label><input type="text" id="inINSS" inputmode="decimal" placeholder="ex.: 3.015,06"></div>
     </div>
@@ -573,7 +574,7 @@ function renderArquivos(){
   $('fileList').innerHTML=st.arquivos.map(a=>`<div class="f"><span class="badge ${a.cls}">${esc(a.tipo)}</span><span class="nm">${esc(a.nome)}</span><span>${esc(a.info)}</span><button class="link noprint" data-rmfile="${esc(a.nome)}" title="Remover este arquivo">✕ remover</button></div>`).join('')+(st.arquivos.length?'<div class="f noprint"><button class="link" id="btRmTodos">✕ remover todos os arquivos</button></div>':'');
   $('inComp').value=st.competencia||'';
   const setIfIdle=(id,v)=>{const el=$(id);if(document.activeElement!==el)el.value=v==null?'':brl(v);};
-  setIfIdle('inNF',st.valorNF);setIfIdle('inINSS',st.inss);setIfIdle('inSaldo',st.saldo);
+  setIfIdle('inNF',st.valorNF);$('inLiq').value=st.demo&&st.demo.totalLiquido!=null?brl(st.demo.totalLiquido):'';setIfIdle('inINSS',st.inss);setIfIdle('inSaldo',st.saldo);
   const avisos=[];
   const falt=cfg.doctors.filter(d=>d.fixo==null&&!st.relatorios.some(r=>r.docId===d.id));
   if(st.relatorios.length&&falt.length) avisos.push(`<div class="note warn">Sem relatório para: <b>${falt.map(d=>esc(d.nome)).join(', ')}</b>.</div>`);
